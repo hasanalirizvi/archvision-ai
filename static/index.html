@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArchVision AI — Architectural Render & BOQ Analyzer</title>
+  <style>
+    :root { --bg: #0f1115; --card: #181b22; --accent: #d97757; --text: #f3f4f6; --muted: #9ca3af; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 2rem; }
+    .container { max-width: 820px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+    p.sub { color: var(--muted); margin-bottom: 1.5rem; }
+    .card { background: var(--card); border: 1px solid #2a2f3a; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; margin-top: 1rem; }
+    input, select, button { width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid #323846; background: #101318; color: var(--text); box-sizing: border-box; }
+    button { background: var(--accent); color: #fff; font-weight: 600; border: none; margin-top: 1.25rem; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    pre { background: #0b0d10; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ArchVision AI</h1>
+    <p class="sub">Automated architectural render critique & Bill of Quantities (BOQ) extraction powered by Claude.</p>
+    <div class="card">
+      <form id="analyzeForm">
+        <label>Architectural Render / Floor Plan Image</label>
+        <input type="file" id="imageInput" accept="image/*" required />
+
+        <label>Analysis Mode</label>
+        <select id="modeInput">
+          <option value="boq">Material & Lighting BOQ Breakdown</option>
+          <option value="critique">3D Render Photorealism & Shader Critique</option>
+        </select>
+
+        <label>Approximate Floor Area (sq. ft. — optional)</label>
+        <input type="number" id="areaInput" placeholder="e.g. 450" />
+
+        <label>Anthropic API Key (optional if set in .env)</label>
+        <input type="password" id="keyInput" placeholder="sk-ant-..." />
+
+        <button type="submit">Analyze Render</button>
+      </form>
+    </div>
+    <div class="card" id="outputCard" style="display:none;">
+      <h3>Structured Analysis Output</h3>
+      <pre id="outputJson"></pre>
+    </div>
+  </div>
+  <script>
+    document.getElementById("analyzeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append("image", document.getElementById("imageInput").files[0]);
+      formData.append("mode", document.getElementById("modeInput").value);
+      const area = document.getElementById("areaInput").value;
+      if (area) formData.append("area_sqft", area);
+      const key = document.getElementById("keyInput").value;
+      if (key) formData.append("api_key", key);
+
+      const outCard = document.getElementById("outputCard");
+      const outPre = document.getElementById("outputJson");
+      outCard.style.display = "block";
+      outPre.textContent = "Analyzing spatial geometry and materials with Claude...";
+
+      const res = await fetch("/api/analyze", { method: "POST", body: formData });
+      const data = await res.json();
+      outPre.textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>
