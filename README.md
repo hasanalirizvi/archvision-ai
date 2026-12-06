@@ -20,3 +20,21 @@ archvision-ai/
 │   └── index.html           # Interactive browser dashboard
 ├── requirements.txt
 └── .env.example
+
+Clone the repository:
+
+git clone [https://github.com/hasanalirizvi/archvision-ai.git](https://github.com/hasanalirizvi/archvision-ai.git)
+cd archvision-ai
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+Configure environment:
+
+cp .env.example .env
+# Add your ANTHROPIC_API_KEY in .env
+
+Start the server:
+
+uvicorn main:app --reload
